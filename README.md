@@ -1,22 +1,16 @@
-# AZIAR FOURNITURE — PWA v0.1.1
+# AZIAR FOURNITURE — Dressing Cost DZ PWA v0.2
 
-## Publication GitHub Pages
-1. Upload all files in this folder to the root of the repository.
-2. In GitHub open Settings → Pages.
-3. Under Build and deployment choose Deploy from a branch.
-4. Choose branch `main` and folder `/(root)`, then Save.
-5. Wait for the Pages deployment to finish. Open the URL shown in Settings → Pages.
+## What's included
+- Arabic/French interface.
+- Local browser storage and JSON backup/restore.
+- Project, customer, payment and cost-calculation prototype.
+- Material specifications: type, unit, thickness, panel dimensions, minimum-stock threshold and notes.
+- Supplier directory and multiple supplier offers per material.
+- Supplier offer records include unit price, transport cost, date, terms and notes.
+- Material price history; a supplier offer changes the current material price only when explicitly selected.
 
-## Current functions
-- Arabic/French interface toggle.
-- Local customer, project, material and payment records.
-- Project price calculator with workshop overhead and selling margin based on selling price.
-- Local JSON backup and restore.
-- PWA manifest and service worker for installation/cache when served over HTTPS.
+## Publish
+Upload the contents of this folder to the root of the GitHub Pages repository and wait for deployment.
 
 ## Important limitations
-- Records are stored in localStorage on the current browser/device only; there is no cloud database or cross-device synchronization.
-- There is no real sign-in or multi-user authorization yet. Do not store real confidential customer or financial information on a shared/public device.
-- The GitHub Pages site and repository are public when using a free public repository. The source code is visible to everyone.
-- No verified cutting optimization (nesting), final cutting list, drawing analysis, 3D preview or production-ready PDF quotation is included yet.
-- Review default prices and all calculations before relying on a quotation.
+This is a front-end prototype. Data is stored only in the browser's localStorage on each device. There is no server database, authentication, role-based access, multi-device synchronization, automatic cloud backup, or secure financial-data isolation. GitHub Pages repository/site files are public when using a public repository. Do not use real customer, supplier, or confidential financial data until a secure backend and access controls are implemented.
