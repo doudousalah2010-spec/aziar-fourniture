@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aziar-fourniture-v0.3';
+const CACHE_NAME = 'aziar-fourniture-v0.2';
 const APP_FILES = [
   './',
   './index.html',
