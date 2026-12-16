@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "AZIAR FOURNITURE – Dressing Cost DZ",
+  "short_name": "AZIAR",
+  "description": "إدارة ورشة الأثاث وحساب التكاليف",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#173b35",
+  "icons": [
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
