@@ -1,16 +1,21 @@
-# AZIAR FOURNITURE — Dressing Cost DZ PWA v0.2
+# AZIAR FOURNITURE — Dressing Cost DZ PWA v0.3
 
-## What's included
-- Arabic/French interface.
-- Local browser storage and JSON backup/restore.
-- Project, customer, payment and cost-calculation prototype.
-- Material specifications: type, unit, thickness, panel dimensions, minimum-stock threshold and notes.
-- Supplier directory and multiple supplier offers per material.
-- Supplier offer records include unit price, transport cost, date, terms and notes.
-- Material price history; a supplier offer changes the current material price only when explicitly selected.
+## محتويات الإصدار
+- واجهة عربية/فرنسية (RTL/LTR).
+- حفظ محلي في المتصفح مع ترحيل حقول البيانات القديمة دون حذف السجلات السابقة.
+- المشاريع: رقم مرجعي تلقائي AZ-YYYY-NNNN، أبعاد، حالة، تاريخ تسليم متوقع، مرجع الرسم، وصف التقسيمات، وملاحظات.
+- فتح بطاقة تفاصيل المشروع من اسمه، مع عرض بيانات العميل والأبعاد والتكلفة والبيع والتحصيل والمتبقي.
+- العملاء: هاتف أساسي وإضافي، بريد إلكتروني، عنوان وملاحظات.
+- المواد ومواصفاتها وعروض الموردين وسجل الأسعار.
+- تحذير عند محاولة إدخال عرض مطابق للمورد والمادة والتاريخ والسعر نفسيهما.
+- محرك حساب التكلفة: مصاريف الورشة منفصلة عن المصاريف الاستثنائية، وهامش الربح محسوب كنسبة من سعر البيع.
+- دفعات وديون، وتصدير/استعادة نسخة JSON.
+- تحديث Service Worker إلى cache v0.3 لضمان تحميل ملفات الإصدار الجديد.
 
-## Publish
-Upload the contents of this folder to the root of the GitHub Pages repository and wait for deployment.
+## النشر على GitHub Pages
+ارفع **محتويات مجلد aziar-app** إلى جذر المستودع، مع استبدال الملفات السابقة بعد الاحتفاظ بنسخة احتياطية. انتظر اكتمال GitHub Pages ثم افتح التطبيق. إذا بقيت الواجهة القديمة، أغلق التطبيق وأعد تحميله أو امسح بيانات الموقع المؤقتة من المتصفح.
 
-## Important limitations
-This is a front-end prototype. Data is stored only in the browser's localStorage on each device. There is no server database, authentication, role-based access, multi-device synchronization, automatic cloud backup, or secure financial-data isolation. GitHub Pages repository/site files are public when using a public repository. Do not use real customer, supplier, or confidential financial data until a secure backend and access controls are implemented.
+## مهم — حدود الإصدار
+هذا إصدار تطوير Front-end فقط. البيانات محفوظة في localStorage على المتصفح والجهاز الحالي. لا توجد قاعدة بيانات خادم، أو تسجيل دخول، أو صلاحيات مستخدمين حقيقية، أو مزامنة بين الأجهزة، أو نسخ احتياطي سحابي تلقائي. لا ترفع بيانات عملاء أو أسعار سرية إلى نسخة عامة ولا تعتمد التطبيق للإنتاج قبل تنفيذ Backend آمن وصلاحيات ومزامنة.
+
+مرجع الرسم في هذا الإصدار هو اسم/مسار وصفي فقط؛ رفع الملفات وتحليل الرسومات، قوائم القص وNesting، المخزون الفعلي، 3D، الملصقات وQR، وإصدار الوثائق الرسمية مراحل تطوير لاحقة.
