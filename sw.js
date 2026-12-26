@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aziar-fourniture-v0.7';
+const CACHE_NAME = 'aziar-fourniture-v0.8';
 const APP_FILES = ['./','./index.html','./cost-engine.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
@@ -11,7 +11,6 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  // Network-first for page navigations so a published release is not hidden by an old HTML cache.
   if (req.mode === 'navigate') {
     event.respondWith(fetch(req).then(response => {
       if (response && response.ok) caches.open(CACHE_NAME).then(cache => cache.put('./index.html', response.clone()));

@@ -1,5 +1,5 @@
 /**
- * AZIAR FOURNITURE — Cost Engine v0.1
+ * AZIAR FOURNITURE — Cost Engine v0.8
  * Currency: DZD. Pure functions; no database or network dependency.
  * IMPORTANT: quantities and unit prices must come from verified project data.
  */
@@ -38,6 +38,35 @@ export function calculatePvc(part, pricePerMeterDzd) {
 }
 
 /**
+ * Estimate board count using area + kerf waste factor for standard Egger/MDF sheets (default 2800x2070 mm).
+ */
+export function calculateBoardsNeeded({
+  parts = [],
+  boardLengthMm = 2800,
+  boardWidthMm = 2070,
+  kerfMm = 4,
+  wasteFactor = 1.18,
+}) {
+  const boardAreaM2 = (boardLengthMm * boardWidthMm) / 1e6;
+  if (boardAreaM2 <= 0) return { totalAreaM2: 0, boardsCount: 0 };
+
+  let totalAreaM2 = 0;
+  for (const part of parts) {
+    const qty = Math.max(0, Number(part.quantity) || 0);
+    const l = Math.max(0, (Number(part.lengthMm) || 0) + kerfMm);
+    const w = Math.max(0, (Number(part.widthMm) || 0) + kerfMm);
+    totalAreaM2 += (l * w * qty) / 1e6;
+  }
+
+  const adjustedArea = totalAreaM2 * wasteFactor;
+  return {
+    totalAreaM2: roundMmToMetres(totalAreaM2),
+    adjustedAreaM2: roundMmToMetres(adjustedArea),
+    boardsCount: adjustedArea > 0 ? Math.max(1, Math.ceil(adjustedArea / boardAreaM2)) : 0,
+  };
+}
+
+/**
  * Calculate project cost and selling price.
  * directCostLines: [{name, quantity, unitPriceDzd}] — include MDF, PVC, glue,
  * accessories, hardware and any other direct project materials/services exactly once.
@@ -55,69 +84,48 @@ export function calculateProjectPrice({
   assertFiniteNonNegative(overheadPercent, 'overheadPercent');
   assertFiniteNonNegative(exceptionalCostsDzd, 'exceptionalCostsDzd');
   if (!Number.isFinite(sellingMarginPercent) || sellingMarginPercent < 0 || sellingMarginPercent >= 100) {
-    throw new Error('sellingMarginPercent must be between 0 (inclusive) and 100 (exclusive)');
+    throw new Error('sellingMarginPercent must be in [0, 100)');
   }
 
-  const lines = directCostLines.map((line, index) => {
+  const directCostsDzd = roundDZD(directCostLines.reduce((sum, line, index) => {
+    if (!line || typeof line !== 'object') throw new Error(`directCostLines[${index}] must be an object`);
     assertFiniteNonNegative(line.quantity, `directCostLines[${index}].quantity`);
     assertFiniteNonNegative(line.unitPriceDzd, `directCostLines[${index}].unitPriceDzd`);
-    return {
-      name: String(line.name ?? `Line ${index + 1}`),
-      quantity: line.quantity,
-      unitPriceDzd: line.unitPriceDzd,
-      totalDzd: roundDZD(line.quantity * line.unitPriceDzd),
-    };
-  });
+    return sum + line.quantity * line.unitPriceDzd;
+  }, 0));
 
-  const directMaterialsTotalDzd = roundDZD(lines.reduce((sum, line) => sum + line.totalDzd, 0));
-  const overheadTotalDzd = roundDZD(directMaterialsTotalDzd * overheadPercent / 100);
-  const totalCostDzd = roundDZD(directMaterialsTotalDzd + overheadTotalDzd + exceptionalCostsDzd);
+  const overheadDzd = roundDZD(directCostsDzd * (overheadPercent / 100));
+  const totalCostDzd = roundDZD(directCostsDzd + overheadDzd + exceptionalCostsDzd);
   const sellingPriceDzd = roundDZD(totalCostDzd / (1 - sellingMarginPercent / 100));
   const profitDzd = roundDZD(sellingPriceDzd - totalCostDzd);
-  const effectiveMarginPercent = sellingPriceDzd === 0 ? 0 : roundDZD(profitDzd / sellingPriceDzd * 100);
 
   return {
-    currency: 'DZD',
-    lines,
-    directMaterialsTotalDzd,
+    directCostsDzd,
     overheadPercent,
-    overheadTotalDzd,
+    overheadDzd,
     exceptionalCostsDzd: roundDZD(exceptionalCostsDzd),
     totalCostDzd,
     sellingMarginPercent,
     sellingPriceDzd,
     profitDzd,
-    effectiveMarginPercent,
   };
 }
 
-/** Validate a flexible payment schedule. Percentages must total exactly 100 (0.001 tolerance). */
-export function validatePaymentSchedule(schedule) {
-  if (!Array.isArray(schedule) || schedule.length === 0) throw new Error('Payment schedule must contain at least one installment');
-  let total = 0;
-  for (const [index, item] of schedule.entries()) {
-    if (!Number.isFinite(item.percentage) || item.percentage < 0 || item.percentage > 100) {
-      throw new Error(`schedule[${index}].percentage must be between 0 and 100`);
-    }
-    total += item.percentage;
+/** Calculate equal or custom installment amounts; last installment absorbs rounding. */
+export function calculateInstallments(totalDzd, countOrShares) {
+  assertFiniteNonNegative(totalDzd, 'totalDzd');
+  const shares = Array.isArray(countOrShares)
+    ? countOrShares
+    : Array.from({ length: countOrShares }, () => 1);
+  if (!shares.length || shares.some((s) => !Number.isFinite(s) || s <= 0)) {
+    throw new Error('shares must be positive numbers');
   }
-  if (Math.abs(total - 100) > 0.001) throw new Error(`Payment percentages must total 100%; received ${roundDZD(total)}%`);
-  return true;
-}
-
-/** Calculate installment amounts from the approved selling price. */
-export function calculateInstallments(sellingPriceDzd, schedule) {
-  assertFiniteNonNegative(sellingPriceDzd, 'sellingPriceDzd');
-  validatePaymentSchedule(schedule);
+  const shareSum = shares.reduce((a, b) => a + b, 0);
   let allocated = 0;
-  return schedule.map((item, index) => {
-    const amountDzd = index === schedule.length - 1
-      ? roundDZD(sellingPriceDzd - allocated)
-      : roundDZD(sellingPriceDzd * item.percentage / 100);
-    allocated = roundDZD(allocated + amountDzd);
-    return { ...item, amountDzd };
+  return shares.map((share, i) => {
+    if (i === shares.length - 1) return roundDZD(totalDzd - allocated);
+    const amount = roundDZD((totalDzd * share) / shareSum);
+    allocated = roundDZD(allocated + amount);
+    return amount;
   });
 }
-
-// Example: direct costs 100,000 DZD; 30% overhead; 20% margin on selling price.
-// Result: total cost 130,000 DZD; selling price 162,500 DZD; profit 32,500 DZD.
