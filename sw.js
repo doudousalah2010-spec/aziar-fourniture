@@ -1,5 +1,5 @@
-const CACHE_NAME = 'aziar-fourniture-v0.8';
-const APP_FILES = ['./','./index.html','./cost-engine.js','./manifest.webmanifest','./icon.svg'];
+const CACHE_NAME = 'aziar-fourniture-v0.9';
+const APP_FILES = ['./','./index.html','./cost-engine.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();
